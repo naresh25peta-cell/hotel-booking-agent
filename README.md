@@ -4,10 +4,12 @@ A multi-agent AI assistant that helps users search for hotels, check room availa
 
 Built as a group project to practice production-style LLM application patterns: multi-agent orchestration, guardrails, observability, automated testing, and containerized deployment.
 
+**Current safety restriction:** Hotel search, availability and price quotes remain available. Payment and booking completion are temporarily disabled while a card-free, server-validated demo workflow is implemented. Never enter real payment details.
+
 ## What it does
 
 - **Search & availability** — find hotels by location and check room availability for given dates.
-- **Booking flow** — a multi-step conversation: price quote → payment → booking confirmation, with room type selection (Standard / Deluxe / Suite).
+- **Booking flow** — price quotes and room type selection (Standard / Deluxe / Suite); payment and booking completion are temporarily disabled.
 - **Guardrails** — input/output filtering to keep the assistant on-topic and safe.
 - **Observability** — request tracing via Langfuse and experiment tracking via MLflow.
 - **Auth** — JWT-based login (chat also works anonymously).
@@ -34,7 +36,7 @@ The core is a [LangGraph](https://github.com/langchain-ai/langgraph) state machi
    (tools)                        create_booking (tools)
 ```
 
-Each agent's tool calls loop back through the graph until the turn resolves, so a booking can span multiple messages (e.g. "book the Deluxe room" → price shown → card details → confirmed).
+Each agent's tool calls loop back through the graph until the turn resolves, so a booking can span multiple messages (e.g. "book the Deluxe room" → price shown → booking completion temporarily disabled).
 
 ## Evaluation
 
