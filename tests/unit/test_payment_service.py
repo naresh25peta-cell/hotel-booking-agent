@@ -103,3 +103,10 @@ class TestInvalidCardholder:
         # Whitespace-only name rejected
         result = process_payment_service(100.0, "GBP", "4111111111111111", "   ")
         assert result["success"] is False
+
+
+@pytest.mark.parametrize("amount", [0, -1, float("nan"), float("inf"), True, "100", None])
+def test_invalid_amount_is_rejected(amount):
+    result = process_payment_service(amount, "GBP", "", "")
+    assert result["success"] is False
+    assert "amount" in result["message"].lower()
