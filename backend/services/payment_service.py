@@ -1,3 +1,4 @@
+import math
 import uuid
 
 
@@ -7,6 +8,8 @@ def process_payment_service(
     card_number: str,
     cardholder_name: str,
 ) -> dict:
+    if type(amount) not in (int, float) or not math.isfinite(amount) or amount <= 0:
+        return {"success": False, "message": "Payment amount must be positive and finite."}
     digits = card_number.replace(" ", "").replace("-", "")
 
     if not digits.isdigit() or not (13 <= len(digits) <= 19):
