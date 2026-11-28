@@ -1,4 +1,6 @@
 import os
+import re
+from html import escape
 import uuid
 import streamlit as st
 import requests
@@ -48,7 +50,7 @@ if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())
 
 st.title("🏨 Hotel Booking Agent")
-st.caption("Powered by AI Agents — Search + Availability + Booking")
+st.caption("Demo only — hotel search, availability and price quotes. Never enter payment-card details.")
 st.divider()
 
 with st.sidebar:
@@ -128,19 +130,21 @@ with chat_container:
     for msg in st.session_state.messages:
         if msg["role"] == "user":
             st.markdown(
-                f"<div class='chat-message-user'>{msg['content']}</div>",
+                f"<div class='chat-message-user'>{escape(str(msg['content']))}</div>",
                 unsafe_allow_html=True
             )
         else:
             st.markdown(
-                f"<div class='chat-message-bot'>{msg['content']}</div>",
+                f"<div class='chat-message-bot'>{escape(str(msg['content']))}</div>",
                 unsafe_allow_html=True
             )
 
 user_input = st.chat_input("Type your message here...")
 
 if user_input:
-    if not st.session_state.profile_set:
+    if re.search(r"\d(?:[\s-]*\d){12,}", user_input) or re.search(r"\b(?:card\s*(?:number|no\.?|holder)|cvv|cvc|security\s+code)\s*(?:is\b|[:=])", user_input, re.IGNORECASE):
+        st.warning("Please do not enter payment-card details. Your message was not sent.")
+    elif not st.session_state.profile_set:
         st.warning("⚠️ Please fill in your profile first!")
     else:
         st.session_state.messages.append({
