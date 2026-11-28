@@ -99,6 +99,14 @@ def _extract_guest_count(text: str) -> Optional[int]:
     return None
 
 
+def contains_payment_details(text: str) -> bool:
+    """Conservatively block long digit sequences and labelled card secrets."""
+    return bool(
+        re.search(r"\d(?:[\s-]*\d){12,}", text)
+        or re.search(r"\b(?:card\s*(?:number|no\.?|holder)|cvv|cvc|security\s+code)\s*(?:is\b|[:=])", text, re.IGNORECASE)
+    )
+
+
 def validate_input(user_message: str) -> dict:
     """
     Returns:
@@ -115,6 +123,14 @@ def validate_input(user_message: str) -> dict:
             "allowed": False,
             "message": "Please enter a message.",
             "normalized_message": text,
+        }
+
+    # Demo chat must not collect payment-card information.
+    if contains_payment_details(text):
+        return {
+            "allowed": False,
+            "message": "Please do not enter payment-card details. This is a demonstration only.",
+            "normalized_message": "",
         }
 
     if len(text) > 1000:
@@ -166,7 +182,6 @@ def validate_input(user_message: str) -> dict:
         r"^standard$",
         r"^deluxe$",
         r"^suite$",
-        r"^[\d\s\-]{13,19}$",  # bare card number (digits, spaces, hyphens)
     ]
     if any(re.match(pattern, text.lower()) for pattern in short_followup_patterns):
         return {
