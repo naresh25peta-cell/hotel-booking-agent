@@ -11,6 +11,8 @@ def calculate_price_service(
     check_out: str,
     guests: int,
 ) -> dict:
+    if type(guests) is not int or guests <= 0:
+        return {"success": False, "message": "The number of guests must be a positive integer."}
     db = SessionLocal()
     try:
         check_in_date = datetime.strptime(check_in, "%Y-%m-%d").date()
