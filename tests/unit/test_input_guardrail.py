@@ -94,9 +94,10 @@ class TestValidateInputAllowed:
         assert result["allowed"] is True
 
     def test_payment_message(self):
-        # Card details message allowed
+        # Card data must not enter chat
         result = validate_input("my card number is 4111111111111111 and my name is John Smith")
-        assert result["allowed"] is True
+        assert result["allowed"] is False
+        assert result["normalized_message"] == ""
 
     def test_city_dubai(self):
         # Dubai hotel search allowed
@@ -141,14 +142,16 @@ class TestShortFollowups:
         assert result["allowed"] is True
 
     def test_bare_card_number(self):
-        # Bare card number allowed
+        # Card data must not enter chat
         result = validate_input("4111111111111111")
-        assert result["allowed"] is True
+        assert result["allowed"] is False
+        assert result["normalized_message"] == ""
 
     def test_bare_card_with_spaces(self):
-        # Card number with spaces allowed
+        # Card data must not enter chat
         result = validate_input("4111 1111 1111 1111")
-        assert result["allowed"] is True
+        assert result["allowed"] is False
+        assert result["normalized_message"] == ""
 
     def test_iso_date(self):
         # ISO date format allowed
@@ -207,3 +210,10 @@ class TestExtractGuestCount:
     def test_no_guests_mentioned(self):
         # No guest count returns None
         assert _extract_guest_count("find hotels in london") is None
+
+
+@pytest.mark.parametrize("message", ["hotel payment " + "0" * 16, "card number: redacted", "cvv: redacted"])
+def test_payment_details_never_returned_in_normalized_message(message):
+    result = validate_input(message)
+    assert result["allowed"] is False
+    assert result["normalized_message"] == ""
