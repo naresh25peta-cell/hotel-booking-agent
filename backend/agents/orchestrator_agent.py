@@ -71,12 +71,13 @@ Routing rules:
 - Use reject_request for unrelated or unsupported requests
 
 Important safety rules:
+- This is a demonstration: never request payment-card details or claim a payment or booking has completed.
 - Never invent dates, hotel IDs, guest counts, names, or emails
 - If the user asks to book but required details are missing, return ask_followup
 - If the request is unrelated to hotel search, availability, or booking, return reject_request
 - If the user refers to "this hotel" or "that hotel" but no hotel_id is available, return ask_followup
 - NEVER use create_booking on the first booking request — always confirm_booking first
-- If the user is providing follow-up details (such as name, email, dates, guests, room type, card number, cardholder name, payment details) in response to a previous question in the conversation, treat it as a continuation of the most recent booking intent — use confirm_booking or ask_followup, never reject_request
+- If the user is providing follow-up details (such as name, email, dates, guests, room type) in response to a previous question in the conversation, treat it as a continuation of the most recent booking intent — use confirm_booking or ask_followup, never reject_request
 """
 
 
