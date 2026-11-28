@@ -96,3 +96,11 @@ class TestCalculatePriceFailures:
         result = calculate_price_service(1, "Standard", "2026-05-01", "2026-05-03", 5)
         assert result["success"] is False
         assert "5" in result["message"]
+
+
+@pytest.mark.parametrize("guests", [0, -1, 1.5, True, "2", None])
+def test_invalid_guest_count_rejected_before_database(guests):
+    with patch("backend.services.price_service.SessionLocal") as session:
+        result = calculate_price_service(1, "Standard", "2030-05-01", "2030-05-03", guests)
+        assert result["success"] is False
+        session.assert_not_called()
