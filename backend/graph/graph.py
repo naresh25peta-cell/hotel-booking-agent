@@ -15,9 +15,7 @@ from backend.agents.orchestrator_agent import run_orchestrator_agent
 
 from backend.tools.search_tools import search_hotels
 from backend.tools.availability_tools import check_hotel_availability
-from backend.tools.booking_tools import create_booking
 from backend.tools.price_tools import calculate_price
-from backend.tools.payment_tools import process_payment
 
 from backend.utils.logger import logger
 
@@ -54,8 +52,6 @@ search_availability_tools = ToolNode([
 
 booking_tool_node = ToolNode([
     calculate_price,
-    process_payment,
-    create_booking,
 ])
 
 
