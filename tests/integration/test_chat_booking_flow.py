@@ -164,8 +164,8 @@ class TestBookingStateMachine:
         from backend.api.main import SESSION_STORE
         assert SESSION_STORE.get(session_id, {}).get("booking_step") == "price_shown"
 
-    def test_step3_payment_processing(self, client):
-        # Payment processed from awaiting_payment step
+    def test_card_details_blocked_before_agent_invocation(self, client):
+        # Card-like input must be rejected even in a legacy payment session.
         payment_confirm = (
             "✅ Payment approved!\n"
             "  Transaction ID : TXN-ABC123456789\n"
@@ -208,7 +208,10 @@ class TestBookingStateMachine:
 
         assert response.status_code == 200
         reply = response.json()["response"]
-        assert reply != ""
+        assert "do not enter payment-card details" in reply.lower()
+        mock_agent.invoke.assert_not_called()
+        assert SESSION_STORE[session_id]["messages"] == []
+        assert SESSION_STORE[session_id]["booking_step"] == "awaiting_payment"
 
     def test_step5_booking_confirmation(self, client):
         # Final confirmation shown after done step
@@ -347,12 +350,13 @@ class TestBookingOutputGuardrail:
                 "payment_transaction_id": None, "sort_by_price": False,
             }
             response = client.post("/chat", json={
-                "message": "my card is 4111111111111111 name Alice",
+                "message": "confirm",
                 "user_name": "Alice", "user_email": "alice@test.com",
                 "session_id": session_id,
             })
 
         assert response.status_code == 200
         reply = response.json()["response"]
+        mock_agent.invoke.assert_called_once()
         assert "traceback" not in reply.lower()
         assert "Sorry" in reply
